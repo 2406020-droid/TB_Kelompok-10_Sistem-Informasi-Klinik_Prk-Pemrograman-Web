@@ -11,3 +11,24 @@ Tugas Besar Praktikum Pemrograman Web.
 ## Deskripsi
 
 Sistem Informasi Klinik berbasis web.
+
+## Cara Menjalankan (Lokal)
+
+**Prasyarat:** PHP 8.1 dan MySQL/MariaDB (Laragon) sudah terpasang.
+
+### Cara cepat — Windows
+
+1. Klik dua kali `start-server.bat`, atau jalankan dari terminal VS Code:
+
+   ```bat
+   .\start-server.bat
+   ```
+
+2. Browser otomatis terbuka di <http://127.0.0.1:8000>.
+3. Hentikan server dengan `Ctrl + C`.
+
+Jika port 8000 sedang dipakai, gunakan port lain:
+
+```bat
+.\start-server.bat 8080
+```

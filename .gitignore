@@ -1,0 +1,21 @@
+﻿# Environment / local config
+.env
+app/Config/database.local.php
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs / runtime
+storage/logs/*
+!storage/logs/.gitkeep
+
+# Dependencies (jika nanti dipakai)
+vendor/
+node_modules/
+
+# Upload sementara (jika nanti ada foto dokter)
+public/assets/uploads/*
+!public/assets/uploads/.gitkeep
