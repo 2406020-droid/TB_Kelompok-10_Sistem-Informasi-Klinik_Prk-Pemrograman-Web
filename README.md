@@ -10,7 +10,7 @@ Tugas Besar Praktikum Pemrograman Web.
 
 ## Deskripsi
 
-Sistem Informasi Klinik berbasis web.
+Sistem Informasi Klinik berbasis website
 
 ## Cara Menjalankan (Lokal)
 
