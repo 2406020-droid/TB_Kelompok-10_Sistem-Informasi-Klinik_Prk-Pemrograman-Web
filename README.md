@@ -4,7 +4,7 @@ Tugas Besar Praktikum Pemrograman Web.
 
 ## Anggota Kelompok
 
-- Siti Maulida (2406005)
+- Siti Maulida Rahayu (2406005)
 - Haikal Muhamad Sabqi (2406020)
 - Ruby Nabiel (2406012)
 
