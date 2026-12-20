@@ -1,0 +1,128 @@
+// Prisma Schema — Sistem Informasi Klinik (TB Kelompok 10)
+// Dipetakan langsung ke database `klinik_db` yang sudah ada di Laragon.
+// Struktur kolom mengikuti `legacy/database/schema.sql`.
+//
+// Catatan:
+//   * Kolom `role` dan `status` di MySQL adalah ENUM, sedangkan Prisma
+//     tidak mendukung ENUM untuk field skalar -> ditulis sebagai String
+//     dan divalidasi di aplikasi (lihat src/lib/validators.ts).
+//   * Kolom waktu (start_time, end_time) menggunakan @db.Time(0)
+//     agar tipe datanya tetap TIME di MySQL, sama seperti sebelumnya.
+//   * Nama kolom camelCase di Prisma dipetakan ke snake_case MySQL
+//     dengan @map("nama_kolom").
+//   * Constraint CHECK (day_of_week, quota, queue_number, end_time > start_time)
+//     tidak dipetakan oleh Prisma -> divalidasi di Server Action.
+//   * Constraint UNIQUE komposit dipetakan dengan @@unique.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ===== 1. users — akun admin & pasien =====
+model User {
+  id           Int      @id @default(autoincrement()) @db.UnsignedInt
+  name         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(150)
+  phone        String?  @db.VarChar(20)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         String   @default("patient") // ENUM('admin','patient')
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  appointments Appointment[]
+
+  @@index([role, isActive])
+  @@map("users")
+}
+
+// ===== 2. polyclinics — data poliklinik =====
+model Polyclinic {
+  id          Int      @id @default(autoincrement()) @db.UnsignedInt
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  doctors      Doctor[]
+  appointments Appointment[]
+
+  @@map("polyclinics")
+}
+
+// ===== 3. doctors — data dokter (terikat poliklinik) =====
+model Doctor {
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  polyclinicId   Int      @map("polyclinic_id") @db.UnsignedInt
+  name           String   @db.VarChar(100)
+  strNumber      String?  @unique @map("str_number") @db.VarChar(50)
+  specialization String?  @db.VarChar(100)
+  phone          String?  @db.VarChar(20)
+  photo          String?  @db.VarChar(255)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  polyclinic   Polyclinic     @relation(fields: [polyclinicId], references: [id])
+  schedules    DoctorSchedule[]
+  appointments Appointment[]
+
+  @@index([polyclinicId, isActive])
+  @@map("doctors")
+}
+
+// ===== 4. doctor_schedules — jadwal praktik dokter per hari =====
+model DoctorSchedule {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  doctorId  Int      @map("doctor_id") @db.UnsignedInt
+  dayOfWeek Int      @map("day_of_week") @db.UnsignedTinyInt // 1=Senin ... 7=Minggu
+  startTime DateTime @map("start_time") @db.Time(0)
+  endTime   DateTime @map("end_time") @db.Time(0)
+  quota     Int      @default(20) @db.UnsignedSmallInt
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  doctor       Doctor        @relation(fields: [doctorId], references: [id])
+  appointments Appointment[]
+
+  @@unique([doctorId, dayOfWeek, startTime, endTime])
+  @@index([doctorId, dayOfWeek, isActive])
+  @@map("doctor_schedules")
+}
+
+// ===== 5. appointments — janji temu pasien =====
+model Appointment {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  bookingCode     String    @unique @map("booking_code") @db.VarChar(30)
+  userId          Int       @map("user_id") @db.UnsignedInt
+  doctorId        Int       @map("doctor_id") @db.UnsignedInt
+  scheduleId      Int       @map("schedule_id") @db.UnsignedInt
+  polyclinicId    Int       @map("polyclinic_id") @db.UnsignedInt
+  appointmentDate DateTime  @map("appointment_date") @db.Date
+  queueNumber     Int       @map("queue_number") @db.UnsignedSmallInt
+  complaint       String?   @db.Text
+  status          String    @default("terdaftar") // ENUM('terdaftar','selesai','batal')
+  cancelReason    String?   @map("cancel_reason") @db.VarChar(255)
+  cancelledAt     DateTime? @map("cancelled_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  user       User           @relation(fields: [userId], references: [id])
+  doctor     Doctor         @relation(fields: [doctorId], references: [id])
+  schedule   DoctorSchedule @relation(fields: [scheduleId], references: [id])
+  polyclinic Polyclinic     @relation(fields: [polyclinicId], references: [id])
+
+  @@unique([doctorId, appointmentDate, queueNumber])
+  @@index([scheduleId, appointmentDate, status])
+  @@index([userId, appointmentDate])
+  @@index([doctorId, appointmentDate, status])
+  @@index([status, appointmentDate])
+  @@map("appointments")
+}

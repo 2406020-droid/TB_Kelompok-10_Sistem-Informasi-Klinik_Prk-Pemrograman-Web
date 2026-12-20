@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles — sesuai warna & gaya aplikasi lama */
+:root {
+  --primary: #0e7490;
+  --primary-dark: #155e75;
+  --primary-light: #22d3ee;
+  --bg: #f8f9fa;
+  --text: #212529;
+  --muted: #6c757d;
+  --danger: #dc3545;
+  --success: #28a745;
+}
+
+/* Reset & base */
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Container utility */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}

@@ -1,0 +1,21 @@
+import Link from 'next/link'
+import { requireAdmin } from '@/lib/guards'
+import { fetchActivePolyclinics } from '../actions'
+import DoctorForm from '@/components/admin/DoctorForm'
+
+export default async function CreateDoctorPage() {
+  await requireAdmin()
+  const polyclinics = await fetchActivePolyclinics()
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <Link href="/admin/doctors" className="text-blue-700 hover:underline text-sm">&larr; Kembali</Link>
+      </div>
+      <h1 className="text-2xl font-bold text-gray-900">Tambah Dokter</h1>
+      <div className="bg-white rounded-lg shadow p-6">
+        <DoctorForm polyclinics={polyclinics} submitLabel="Simpan Dokter" />
+      </div>
+    </div>
+  )
+}

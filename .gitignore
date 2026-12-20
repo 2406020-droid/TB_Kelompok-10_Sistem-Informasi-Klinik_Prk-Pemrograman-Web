@@ -1,5 +1,7 @@
 ﻿# Environment / local config
 .env
+.env.local
+.env*.local
 app/Config/database.local.php
 
 # OS / editor
@@ -11,6 +13,15 @@ Thumbs.db
 # Logs / runtime
 storage/logs/*
 !storage/logs/.gitkeep
+# Log runtime aplikasi PHP lama (setelah dipindah ke legacy/)
+legacy/storage/logs/*
+!legacy/storage/logs/.gitkeep
+
+# Build output Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
 
 # Dependencies (jika nanti dipakai)
 vendor/
